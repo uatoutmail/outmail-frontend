@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
-    "build": "next build",
-    "start": "next start",
+    "dev": "node init && next dev --turbopack",
+    "build": "node init && next build",
+    "start": "node init && next start",
     "lint": "eslint",
     "test": "NODE_OPTIONS=--localstorage-file=./node_modules/.cache/vitest-localstorage.json vitest run",
     "test:watch": "NODE_OPTIONS=--localstorage-file=./node_modules/.cache/vitest-localstorage.json vitest",
