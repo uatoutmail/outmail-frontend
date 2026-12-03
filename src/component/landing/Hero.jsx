@@ -27,9 +27,6 @@ export default function Hero({ copy = HERO[0], Visual = HeroVisual }) {
       className="min-h-[calc(100vh-68px)] flex flex-col px-6 py-16 relative"
       style={{ perspective: 1200 }}
     >
-      <div className="-mx-6 mb-10 md:mb-0">
-        <LaunchBanner />
-      </div>
       <div className="flex-1 flex items-center">
         <div className="max-w-6xl mx-auto w-full grid lg:grid-cols-12 gap-10 items-center">
           <Tilt max={9} z={60} className="lg:col-span-7">
@@ -79,12 +76,16 @@ export default function Hero({ copy = HERO[0], Visual = HeroVisual }) {
 
       <motion.div
         aria-hidden
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 text-[10px] uppercase tracking-[3px] text-white/25"
+        className="text-center mb-6 text-[10px] uppercase tracking-[3px] text-white/25"
         animate={reduce ? {} : { y: [0, 7, 0] }}
         transition={{ duration: 2, repeat: Infinity }}
       >
         scroll
       </motion.div>
+
+      <div className="-mx-6">
+        <LaunchBanner />
+      </div>
     </section>
   );
 }

@@ -2,21 +2,23 @@
 import { useReducedMotion } from "framer-motion";
 import React from "react";
 
-const MESSAGE = "GOING LIVE JANUARY 4TH";
-const SUB = "INVITE ONLY FOR THE FIRST 1,000";
-const SEPARATOR = "  ·  ";
-const SEGMENT = `${MESSAGE}${SEPARATOR}${SUB}${SEPARATOR}`;
+const PARTS = ["GO LIVE JANUARY 4", "MEGA LAUNCH MAY 2027", "INVITE ONLY"];
+const SEPARATOR = "  ·  ";
+const MESSAGE = PARTS.join(SEPARATOR);
+const SEGMENT = `${MESSAGE}${SEPARATOR}`;
 
 /**
- * Thin marquee strip across the top of the hero, announcing the launch date
- * and the invite-only cap.
+ * Thin marquee strip at the bottom of the hero, beneath the CTA row,
+ * announcing the beta launch date, the May mega launch, and the invite-only
+ * framing.
  *
- * Reuses the site's existing `.animate-scroll` keyframe (globals.css) rather
- * than adding a new one — it already does exactly this: translateX 0% to
- * -50%, seamless as long as the animated row is the content repeated twice.
+ * Its own `.animate-launch-marquee` utility (globals.css) reuses the site's
+ * existing `scroll` keyframe at a much slower duration — the shared
+ * `.animate-scroll` class stays untouched at its original pace for whatever
+ * else might use it later; this strip just needed to be legible.
  *
- * Reduced motion: render the two lines once, statically, instead of hiding
- * them — same convention as every primitive in motion/kit.jsx.
+ * Reduced motion: render the line once, statically, instead of hiding it —
+ * same convention as every primitive in motion/kit.jsx.
  */
 export default function LaunchBanner() {
   const reduce = useReducedMotion();
@@ -29,8 +31,6 @@ export default function LaunchBanner() {
       >
         <p className="font-syne text-[11px] font-semibold uppercase tracking-[2.5px] text-accent-light">
           {MESSAGE}
-          {SEPARATOR}
-          {SUB}
         </p>
       </div>
     );
@@ -40,14 +40,14 @@ export default function LaunchBanner() {
     <div
       className="w-full overflow-hidden border-y border-white/8 bg-primary/10 py-2.5"
       role="note"
-      aria-label={`Outmail: ${MESSAGE}. ${SUB}.`}
+      aria-label={`Outmail: ${MESSAGE}.`}
     >
-      <div className="flex w-max animate-scroll whitespace-nowrap" aria-hidden="true">
+      <div className="flex w-max animate-launch-marquee whitespace-nowrap" aria-hidden="true">
         <span className="font-syne text-[11px] font-semibold uppercase tracking-[2.5px] text-accent-light">
-          {SEGMENT.repeat(6)}
+          {SEGMENT.repeat(5)}
         </span>
         <span className="font-syne text-[11px] font-semibold uppercase tracking-[2.5px] text-accent-light">
-          {SEGMENT.repeat(6)}
+          {SEGMENT.repeat(5)}
         </span>
       </div>
     </div>
