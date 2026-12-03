@@ -239,6 +239,11 @@ body {
 .animate-scroll {
   animation: scroll 10s linear infinite;
 }
+/* Same `scroll` keyframe, slowed down for the hero's launch-date banner,
+   which needs to actually be read, not just noticed. */
+.animate-launch-marquee {
+  animation: scroll 42s linear infinite;
+}
 
 @keyframes pop-burst {
   0% {
