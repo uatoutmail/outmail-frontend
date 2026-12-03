@@ -2,6 +2,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import React from "react";
 import HeroVisual from "./HeroVisual";
+import LaunchBanner from "./LaunchBanner";
 import WatchDemo from "./WatchDemo";
 import { Reveal, MaskLines, Tilt, Cta, Kicker, EASE_OUT } from "@/component/motion/kit";
 import { HERO } from "@/content/landing";
@@ -23,51 +24,56 @@ export default function Hero({ copy = HERO[0], Visual = HeroVisual }) {
   const reduce = useReducedMotion();
   return (
     <section
-      className="min-h-[calc(100vh-68px)] flex items-center px-6 py-16 relative"
+      className="min-h-[calc(100vh-68px)] flex flex-col px-6 py-16 relative"
       style={{ perspective: 1200 }}
     >
-      <div className="max-w-6xl mx-auto w-full grid lg:grid-cols-12 gap-10 items-center">
-        <Tilt max={9} z={60} className="lg:col-span-7">
-          <Kicker className="mb-6">{copy.kicker}</Kicker>
+      <div className="-mx-6 mb-10 md:mb-0">
+        <LaunchBanner />
+      </div>
+      <div className="flex-1 flex items-center">
+        <div className="max-w-6xl mx-auto w-full grid lg:grid-cols-12 gap-10 items-center">
+          <Tilt max={9} z={60} className="lg:col-span-7">
+            <Kicker className="mb-6">{copy.kicker}</Kicker>
 
-          <MaskLines
-            key={copy.label}
-            as="h1"
-            lines={copy.lines}
-            accentIdx={1}
-            className="font-syne text-5xl md:text-7xl font-bold tracking-tight leading-[1.03]"
-          />
+            <MaskLines
+              key={copy.label}
+              as="h1"
+              lines={copy.lines}
+              accentIdx={1}
+              className="font-syne text-5xl md:text-7xl font-bold tracking-tight leading-[1.03]"
+            />
 
-          <div className="mt-3 overflow-hidden">
-            <motion.p
-              initial={reduce ? false : { y: "110%", opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.85, ease: EASE_OUT }}
-              className="font-syne text-3xl md:text-5xl font-bold tracking-tight leading-[1.08] text-white/45"
-            >
-              {copy.second.lead}{" "}
-              <span className="bg-gradient-to-r from-accent-light to-primary bg-clip-text text-transparent">
-                {copy.second.accent}
-              </span>
-            </motion.p>
-          </div>
-
-          <Reveal delay={1.35}>
-            <p className="text-lg text-white/50 max-w-lg mt-8 mb-9">{copy.sub}</p>
-          </Reveal>
-          <Reveal delay={1.5}>
-            <div className="flex flex-wrap items-center gap-4">
-              <Cta label={copy.cta} />
-              <WatchDemo />
+            <div className="mt-3 overflow-hidden">
+              <motion.p
+                initial={reduce ? false : { y: "110%", opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.8, delay: 0.85, ease: EASE_OUT }}
+                className="font-syne text-3xl md:text-5xl font-bold tracking-tight leading-[1.08] text-white/45"
+              >
+                {copy.second.lead}{" "}
+                <span className="bg-gradient-to-r from-accent-light to-primary bg-clip-text text-transparent">
+                  {copy.second.accent}
+                </span>
+              </motion.p>
             </div>
-            <p className="text-sm text-white/35 mt-4">{copy.micro}</p>
-          </Reveal>
-        </Tilt>
 
-        {/* Hidden below lg: on a phone it would only push the CTA off the fold,
+            <Reveal delay={1.35}>
+              <p className="text-lg text-white/50 max-w-lg mt-8 mb-9">{copy.sub}</p>
+            </Reveal>
+            <Reveal delay={1.5}>
+              <div className="flex flex-wrap items-center gap-4">
+                <Cta label={copy.cta} />
+                <WatchDemo />
+              </div>
+              <p className="text-sm text-white/35 mt-4">{copy.micro}</p>
+            </Reveal>
+          </Tilt>
+
+          {/* Hidden below lg: on a phone it would only push the CTA off the fold,
             and the headline is the thing that has to land there. */}
-        <div className="hidden lg:block lg:col-span-5">
-          <Visual />
+          <div className="hidden lg:block lg:col-span-5">
+            <Visual />
+          </div>
         </div>
       </div>
 
