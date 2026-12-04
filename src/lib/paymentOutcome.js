@@ -5,10 +5,12 @@
  * they trust the product, so each outcome gets its own wording rather than a
  * generic error:
  *
- *   cancelled  they changed their mind — NOT an error, and must not look like one
- *   failed     Razorpay declined — plain retry, no blame
- *   already    a re-verify of a paid order — never imply a second charge
- *   error      something went wrong on our side
+ *   cancelled       they changed their mind — NOT an error, and must not look like one
+ *   failed          Razorpay declined — plain retry, no blame
+ *   already         a re-verify of a paid order — never imply a second charge
+ *   invite_required the plan needs an invite code and none (or an invalid one) was given —
+ *                   NOT a payment failure, so it must never say "payment did not go through"
+ *   error           something went wrong on our side
  *
  * Standing rule, deliberately enforced here: users must never see backend
  * internals. Everything below is a fixed string. The raw error is logged for us
@@ -21,6 +23,7 @@ export const OUTCOME = {
   FAILED: "failed",
   ALREADY: "already",
   SOLD_OUT: "sold_out",
+  INVITE_REQUIRED: "invite_required",
   ERROR: "error",
 };
 
@@ -32,6 +35,11 @@ export function classify(err) {
   const status = err?.response?.status;
   const code = err?.response?.data?.code;
   if (code === "PLAN_SOLD_OUT" || status === 409) return OUTCOME.SOLD_OUT;
+  // Checkout never even reached Razorpay here — the plan requires an invite
+  // code and none was supplied, or it did not validate. Checked by code, not
+  // by its 403 status alone, since PLAN_COMING_SOON also answers 403 for a
+  // different reason entirely.
+  if (code === "COUPON_REQUIRED") return OUTCOME.INVITE_REQUIRED;
   if (status === 400) return OUTCOME.FAILED;
 
   // A payment.failed event surfaced by Razorpay's own handler.
@@ -76,6 +84,14 @@ export function message(outcome) {
         tone: "error",
         title: "That plan is full",
         body: "All seats are taken right now. The other plan is still available.",
+      };
+    case OUTCOME.INVITE_REQUIRED:
+      // Deliberately not framed as a payment problem — nothing was charged or
+      // attempted yet, so "payment did not go through" would be a false claim.
+      return {
+        tone: "error",
+        title: "You'll need an invite code",
+        body: "Outmail is invite-only right now. Enter the invite code you were given and try again.",
       };
     default:
       return {
