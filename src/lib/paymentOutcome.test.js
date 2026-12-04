@@ -26,6 +26,22 @@ describe("classify", () => {
   it("falls back to a generic ERROR rather than guessing", () => {
     expect(classify(new Error("socket hang up"))).toBe(OUTCOME.ERROR);
   });
+
+  // Invite-only gate (2026-12-04): createOrder answers 403 + COUPON_REQUIRED
+  // when a plan needs an invite code and none (or an invalid one) was given.
+  // This must read as "enter a code," never as "your payment failed" — no
+  // payment was ever attempted.
+  it("maps a missing invite code by its response code, not by status alone", () => {
+    expect(classify({ response: { status: 403, data: { code: "COUPON_REQUIRED" } } })).toBe(
+      OUTCOME.INVITE_REQUIRED
+    );
+  });
+
+  it("does not confuse a coming-soon plan's 403 with a missing invite code", () => {
+    expect(classify({ response: { status: 403, data: { code: "PLAN_COMING_SOON" } } })).not.toBe(
+      OUTCOME.INVITE_REQUIRED
+    );
+  });
 });
 
 describe("message", () => {
@@ -38,6 +54,12 @@ describe("message", () => {
 
   it("a failed payment reassures that no money was taken", () => {
     expect(message(OUTCOME.FAILED).body).toMatch(/no money has been taken/i);
+  });
+
+  it("a missing invite code is never framed as a failed payment", () => {
+    const m = message(OUTCOME.INVITE_REQUIRED);
+    expect(m.body).not.toMatch(/payment did not go through|charged|money/i);
+    expect(`${m.title} ${m.body}`).toMatch(/invite code/i);
   });
 
   it("a re-verify never implies a second charge", () => {
