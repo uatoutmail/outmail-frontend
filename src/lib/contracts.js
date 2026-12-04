@@ -40,6 +40,7 @@ export const PlanSchema = z
     currency: z.string().default("INR"),
     list_amount: paise.nullable().optional(),
     max_seats: z.number().int().nullable().optional(),
+    requires_coupon: z.boolean().optional(),
     seatsRemaining: z.number().int().nullable().optional(),
     launchPlacesTotal: z.number().int().nullable().optional(),
     launchPlacesLeft: z.number().int().nullable().optional(),

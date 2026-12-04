@@ -30,17 +30,11 @@ import { getPlans, startCheckout, validateCoupon } from "@/lib/payments";
 
 const LINK_CODE_KEY = "outmail.collegeCode";
 
-// "Applied: ₹999 · 18 of 30 founding seats left for KIET". The seat numbers
-// are the backend's live count (paid plus checkouts in progress), so the cap a
-// session announces is exactly what the student sees here.
+// "Applied: ₹999". Deliberately never shows a remaining-seat count (2026-12-04)
+// — a live number here reads as inventory, and students comparing notes on a
+// call is exactly the audience who would notice and screenshot it.
 export function couponMessage(state) {
-  const price = `Applied: ${formatPaise(state.finalAmount)}`;
-  if (state.spotsLeft == null) return price;
-  if (state.maxUses) {
-    const where = state.institutionName ? ` for ${state.institutionName}` : "";
-    return `${price} · ${state.spotsLeft} of ${state.maxUses} founding seats left${where}`;
-  }
-  return `${price} · ${state.spotsLeft} seats left`;
+  return `Applied: ${formatPaise(state.finalAmount)}`;
 }
 
 export default function ZPricing() {
@@ -78,11 +72,16 @@ export default function ZPricing() {
   }, []);
 
   const buy = useCallback(
-    async (plan, billingState) => {
+    async (plan, billingState, couponCodeOverride) => {
       setOutcome(null);
       setBusyPlan(plan.id);
       setPhase("opening");
-      const coupon = couponState?.valid ? couponState.code : undefined;
+      // The modal's own invite-code field (required when the plan demands one)
+      // takes priority — it is the code the student just typed there, which
+      // may differ from whatever is sitting in the page-level "college code"
+      // box, or may be the only code entered at all if they clicked Get It
+      // without ever touching that box.
+      const coupon = couponCodeOverride || (couponState?.valid ? couponState.code : undefined);
       track(
         "begin_checkout",
         checkoutParams({
@@ -96,7 +95,7 @@ export default function ZPricing() {
         // /verify call, and that gap needs its own state or people click twice.
         const result = await startCheckout({
           planId: plan.id,
-          couponCode: couponState?.valid ? couponState.code : undefined,
+          couponCode: coupon,
           billingState,
           onModalClosed: () => setPhase("verifying"),
         });
@@ -165,7 +164,7 @@ export default function ZPricing() {
 
   // A college's session link carries its code (/pricing?code=KIET999). Fill it
   // in, keep it across the Google sign-in round trip, and check it as soon as
-  // the student is signed in, so they see the real seats left straight away.
+  // the student is signed in, so it applies straight away.
   const [linkCode, setLinkCode] = useState(null);
   useEffect(() => {
     let code = null;
@@ -260,7 +259,7 @@ export default function ZPricing() {
           </p>
         </Reveal>
 
-        <div className="mt-12">
+        <div id="plans" className="mt-12 scroll-mt-24">
           {outcome && <OutcomeBanner outcome={outcome} onDismiss={() => setOutcome(null)} />}
 
           {loading && (
@@ -314,9 +313,7 @@ export default function ZPricing() {
                 </button>
               </div>
               {linkCode && !isAuthenticated && (
-                <p className="mt-2 text-sm text-white/45">
-                  Sign in to see how many seats are left with {linkCode}.
-                </p>
+                <p className="mt-2 text-sm text-white/45">Sign in to apply {linkCode}.</p>
               )}
               {couponState && !couponState.checking && (
                 <p
@@ -348,10 +345,12 @@ export default function ZPricing() {
 
       <BillingStateModal
         open={Boolean(stateGate)}
-        onConfirm={(billingState) => {
+        requiresCoupon={Boolean(stateGate?.requires_coupon)}
+        initialCoupon={couponState?.valid ? couponState.code : ""}
+        onConfirm={(billingState, couponCode) => {
           const plan = stateGate;
           setStateGate(null);
-          buy(plan, billingState);
+          buy(plan, billingState, couponCode);
         }}
         onCancel={() => setStateGate(null)}
       />
