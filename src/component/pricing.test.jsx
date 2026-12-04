@@ -232,8 +232,10 @@ describe("pricing — a coming-soon plan", () => {
 });
 
 // Campus GTM (2026-11-23): a session shares /pricing?code=KIET999. The code
-// must fill itself in, survive Google sign-in, and show the live seat count,
-// so the "first 30 students" cap is something students can see, not a claim.
+// must fill itself in and survive Google sign-in.
+// 2026-12-04: the message deliberately no longer states a live seat count —
+// a visible remaining-seats number reads as inventory, and it is the kind of
+// thing students compare notes on during a cold call.
 describe("pricing — a college's founding-cohort code", () => {
   const setSearch = (search) => window.history.replaceState({}, "", `/pricing${search}`);
   beforeEach(() => {
@@ -241,10 +243,10 @@ describe("pricing — a college's founding-cohort code", () => {
     setSearch("");
   });
 
-  it("states the live seat count and the college", () => {
+  it("never states a seat count, regardless of what the backend sends", () => {
     expect(
       couponMessage({ finalAmount: 99900, spotsLeft: 18, maxUses: 30, institutionName: "KIET" })
-    ).toBe("Applied: ₹999 · 18 of 30 founding seats left for KIET");
+    ).toBe("Applied: ₹999");
     expect(couponMessage({ finalAmount: 99900, spotsLeft: null })).toBe("Applied: ₹999");
   });
 
@@ -261,9 +263,7 @@ describe("pricing — a college's founding-cohort code", () => {
     await waitFor(() =>
       expect(validateCoupon).toHaveBeenCalledWith({ code: "KIET999", planId: "pa" })
     );
-    expect(
-      await screen.findByText("Applied: ₹999 · 18 of 30 founding seats left for KIET")
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Applied: ₹999")).toBeInTheDocument();
     expect(screen.getByLabelText(/have a college code/i)).toHaveValue("KIET999");
   });
 
@@ -271,9 +271,7 @@ describe("pricing — a college's founding-cohort code", () => {
     setSearch("?code=KIET999");
     useAuth.mockReturnValue({ isAuthenticated: false, refreshUser: vi.fn() });
     const { unmount } = render(<Pricing />);
-    expect(
-      await screen.findByText("Sign in to see how many seats are left with KIET999.")
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Sign in to apply KIET999.")).toBeInTheDocument();
     expect(validateCoupon).not.toHaveBeenCalled();
     unmount();
 

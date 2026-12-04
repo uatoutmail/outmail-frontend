@@ -112,7 +112,7 @@ function PlanStatus({ plan, days, expired, onRenew, renewing }) {
           Outmail is a one-time payment for one placement year. Nothing renews automatically.
         </p>
         <a
-          href="/pricing"
+          href="/pricing#plans"
           className="inline-block bg-white text-black font-bold py-2.5 px-6 rounded-full text-sm hover:bg-gray-100"
         >
           See plans
