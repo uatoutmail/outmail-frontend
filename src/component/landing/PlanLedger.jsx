@@ -77,15 +77,19 @@ const FOOT_COL_SPAN = {
 /**
  * The launch offer.
  *
- * States what the offer is, who it is for, and what happens when it ends — in
- * that order, and with no countdown timer. A cohort cap is a promise we can
+ * States what the offer is, who it is for, and what happens when it ends —
+ * with no countdown timer and no headcount. A cohort cap is a promise we can
  * keep; a clock is one we would have to keep resetting, and a reset clock is
  * the most recognisable dark pattern there is.
  *
  * 2026-10-20: the places-remaining counter + progress bar (right side) was
- * removed by request. `total` is still read from the plan to keep the "first
- * N students" line on the left honest and in sync with the backend — it just
- * no longer renders a remaining-count readout alongside it.
+ * removed by request.
+ *
+ * 2026-12-04: the "first N students" line was removed too, and the offer
+ * reframed around the real two-stage launch instead of a headcount — the
+ * January 4th beta (invite-only, cold-call driven, no bulk marketing) and the
+ * May mega launch (public, full price). A specific student count read as bulk
+ * marketing, which this isn't right now.
  */
 export function LaunchBanner({ plan }) {
   if (!plan || !(plan.list_amount > plan.amount)) return null;
@@ -93,8 +97,6 @@ export function LaunchBanner({ plan }) {
 
   const price = formatPaise(plan.amount, plan.currency);
   const listPrice = formatPaise(plan.list_amount, plan.currency);
-  const total = plan.launchPlacesTotal;
-  const known = typeof total === "number" && total > 0;
 
   return (
     <Reveal delay={0.06}>
@@ -112,8 +114,7 @@ export function LaunchBanner({ plan }) {
               <span className="text-white/35 line-through font-normal">{listPrice}</span>
             </p>
             <p className="text-xs text-white/45 mt-0.5">
-              {known ? `For the first ${total.toLocaleString("en-IN")} students in India. ` : ""}
-              After that it is {listPrice}.
+              Invite-only, for our January 4th beta. The full price goes live in May.
             </p>
           </div>
         </div>
