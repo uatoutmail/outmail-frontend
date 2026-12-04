@@ -88,7 +88,7 @@ export default function BillingStateModal({
               required
               defaultValue={initialCoupon}
               autoComplete="off"
-              placeholder="e.g. OUTMAIL100"
+              placeholder="e.g. LAUNCH99"
               aria-label="Invite code"
               className="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-purple-500"
             />
